@@ -50,68 +50,11 @@
   <div id="mainWrap" class="ml-64 flex-1 flex flex-col min-h-screen">
 
     <!-- TOPBAR -->
-    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2.5 xs:px-4 sm:px-6 py-2.5 sm:py-3.5 flex items-center gap-1.5 xs:gap-3 sm:gap-4 sticky top-0 z-10 transition-colors">
-      <button id="sidebarToggleBtn" class="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white transition p-1.5 -ml-1 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 shrink-0">
-        <i class='bx bx-menu text-xl sm:text-2xl'></i>
-      </button>
-
-      <form action="{{ route('Divisi') }}" method="GET" class="relative w-40 xs:w-56 sm:w-72">
-        <i class='bx bx-search text-slate-400 absolute left-3 xs:left-3.5 top-1/2 -translate-y-1/2 text-sm xs:text-base'></i>
-        <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari divisi..." class="w-full bg-slate-100 dark:bg-slate-800 dark:text-slate-200 rounded-lg pl-8 xs:pl-10 pr-3 xs:pr-4 py-1.5 xs:py-2 text-xs xs:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
-      </form>
-
-      <div class="ml-auto flex items-center gap-3 sm:gap-4">
-        <button class="relative text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white transition shrink-0">
-          <i class='bx bx-bell text-xl'></i>
-          <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-semibold">3</span>
-        </button>
-
-        <!-- PROFILE DROPDOWN -->
-        <div class="relative pl-1.5 xs:pl-2 sm:pl-4 sm:border-l border-slate-200 dark:border-slate-800 shrink-0">
-          <button id="profileBtn" onclick="toggleProfileDropdown()" class="flex items-center gap-1.5 sm:gap-2.5">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] sm:text-xs font-bold shrink-0">
-              {{ strtoupper(substr(auth()->user()->nama, 0, 2)) }}
-            </div>
-            <div class="text-sm leading-tight hidden sm:block text-left">
-              <div class="font-medium text-slate-700 dark:text-slate-200">{{ auth()->user()->nama }}</div>
-              <div class="text-slate-400 text-xs">{{ auth()->user()->username }}</div>
-            </div>
-            <i class='bx bx-chevron-down text-slate-400 hidden sm:block'></i>
-          </button>
-
-          <div id="profileDropdown" class="hidden absolute right-0 mt-3 w-52 xs:w-56 max-w-[calc(100vw-1.25rem)] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-lg overflow-hidden z-50">
-            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-              <div class="font-medium text-sm text-slate-700 dark:text-slate-200">Admin</div>
-              <div class="text-xs text-slate-400">admin@inventorytinta.id</div>
-            </div>
-
-            <a href="#" class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition">
-              <i class='bx bx-user-circle text-lg'></i> Profil Saya
-            </a>
-            <a href="{{ route('Pengaturan') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition">
-              <i class='bx bx-cog text-lg'></i> Pengaturan
-            </a>
-
-            <div class="flex items-center justify-between px-4 py-2.5 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800">
-              <span class="flex items-center gap-3">
-                <i class='bx bx-moon text-lg'></i> Mode Gelap
-              </span>
-              <button id="darkModeToggle" onclick="toggleDarkMode(event)" class="relative w-10 h-6 rounded-full bg-slate-300 dark:bg-blue-600 transition-colors shrink-0">
-                <span id="darkModeKnob" class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform"></span>
-              </button>
-            </div>
-
-            <form action="{{ route('logout') }}" method="POST" class="border-t border-slate-100 dark:border-slate-800">
-              @csrf
-              <button type="submit" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition">
-                <i class='bx bx-log-out text-lg'></i> Keluar
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </header>
-
+    @include('partials.topbar', [
+      'searchRoute' => 'Divisi',
+      'searchPlaceholder' => 'Cari divisi...',
+    ])
+    
     <main class="flex-1 p-2.5 xs:p-4 sm:p-6">
       <div class="flex items-start justify-between mb-6 gap-3 flex-wrap">
         <div>

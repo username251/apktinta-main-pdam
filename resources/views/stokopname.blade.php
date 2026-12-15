@@ -87,11 +87,27 @@
               <button type="submit" class="bg-blue-600 text-white text-xs xs:text-sm px-3 xs:px-4 py-2 xs:py-2.5 rounded-lg flex items-center gap-2 font-medium shadow-sm shrink-0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="hidden xs:inline">Mulai Opname Baru</span><span class="xs:hidden">Opname Baru</span></button>
             </form>
           @else
-            <form action="{{ route('stok-opname.selesai', $sesiAktif) }}" method="POST" onsubmit="return confirm('Selesaikan sesi opname ini?');">
-              @csrf
-              @method('PUT')
-              <button type="submit" class="bg-slate-800 dark:bg-white/10 text-white text-xs xs:text-sm px-3 xs:px-4 py-2 xs:py-2.5 rounded-lg flex items-center gap-2 font-medium shadow-sm shrink-0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="hidden xs:inline">Selesaikan Sesi</span><span class="xs:hidden">Selesai</span></button>
-            </form>
+            <div class="flex items-center gap-2 shrink-0">
+              <form action="{{ route('stok-opname.batal', $sesiAktif) }}" method="POST" onsubmit="return confirm('Batalkan sesi opname ini? Semua input pengecekan pada sesi ini akan dihapus.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/30 text-xs xs:text-sm px-3 xs:px-4 py-2 xs:py-2.5 rounded-lg flex items-center gap-1.5 font-medium transition shrink-0">
+                  <i class='bx bx-x-circle text-base'></i>
+                  <span class="hidden xs:inline">Batalkan Sesi</span>
+                  <span class="xs:hidden">Batal</span>
+                </button>
+              </form>
+
+              <form action="{{ route('stok-opname.selesai', $sesiAktif) }}" method="POST" onsubmit="return confirm('Selesaikan sesi opname ini?');">
+                @csrf
+                @method('PUT')
+                <button type="submit" class="bg-slate-800 dark:bg-white/10 text-white text-xs xs:text-sm px-3 xs:px-4 py-2 xs:py-2.5 rounded-lg flex items-center gap-2 font-medium shadow-sm shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  <span class="hidden xs:inline">Selesaikan Sesi</span>
+                  <span class="xs:hidden">Selesai</span>
+                </button>
+              </form>
+            </div>
           @endif
         </div>
 
@@ -111,11 +127,73 @@
           <form id="formOpname" action="{{ route('stok-opname.detail.updateBulk', $sesiAktif) }}" method="POST">
             @csrf
             @method('PUT')
+            @if (request('sort'))
+              <input type="hidden" name="sort" value="{{ request('sort') }}">
+            @endif
+            @if (request('dir'))
+              <input type="hidden" name="dir" value="{{ request('dir') }}">
+            @endif
 
             <!-- DESKTOP/TABLET TABLE (md and up) -->
             <div id="opnameDesktopView" class="hidden md:block overflow-x-auto">
             <table class="w-full text-sm min-w-[640px]">
-              <thead><tr class="text-left text-slate-400 text-xs border-b border-slate-100 dark:border-slate-800"><th class="pb-3 font-medium">Kode</th><th class="pb-3 font-medium">Nama Barang</th><th class="pb-3 font-medium">Stok Sistem</th><th class="pb-3 font-medium">Stok Fisik</th><th class="pb-3 font-medium">Selisih</th><th class="pb-3 font-medium">Petugas</th><th class="pb-3 font-medium">Status</th></tr></thead>
+              @php
+                $currentSort = request('sort');
+                $currentDir = request('dir') === 'desc' ? 'desc' : 'asc';
+
+                $sortLink = function (string $col) use ($currentSort, $currentDir) {
+                    $nextDir = ($currentSort === $col && $currentDir === 'asc') ? 'desc' : 'asc';
+                    return request()->fullUrlWithQuery(['sort' => $col, 'dir' => $nextDir]);
+                };
+
+                $sortIcon = function (string $col) use ($currentSort, $currentDir) {
+                    if ($currentSort !== $col) {
+                        return "<i class='bx bx-sort text-slate-500 text-sm'></i>";
+                    }
+                    return $currentDir === 'asc'
+                        ? "<i class='bx bx-up-arrow-alt text-blue-500 text-sm'></i>"
+                        : "<i class='bx bx-down-arrow-alt text-blue-500 text-sm'></i>";
+                };
+              @endphp
+              <thead>
+                <tr class="text-left text-slate-400 text-xs border-b border-slate-100 dark:border-slate-800">
+                  <th class="pb-3 font-medium">
+                    <a href="{{ $sortLink('kode') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                      Kode {!! $sortIcon('kode') !!}
+                    </a>
+                  </th>
+                  <th class="pb-3 font-medium">
+                    <a href="{{ $sortLink('nama') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                      Nama Barang {!! $sortIcon('nama') !!}
+                    </a>
+                  </th>
+                  <th class="pb-3 font-medium">
+                    <a href="{{ $sortLink('stok_sistem') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                      Stok Sistem {!! $sortIcon('stok_sistem') !!}
+                    </a>
+                  </th>
+                  <th class="pb-3 font-medium">
+                    <a href="{{ $sortLink('stok_fisik') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                      Stok Fisik {!! $sortIcon('stok_fisik') !!}
+                    </a>
+                  </th>
+                  <th class="pb-3 font-medium">
+                    <a href="{{ $sortLink('selisih') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                      Selisih {!! $sortIcon('selisih') !!}
+                    </a>
+                  </th>
+                  <th class="pb-3 font-medium">
+                    <a href="{{ $sortLink('petugas') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                      Petugas {!! $sortIcon('petugas') !!}
+                    </a>
+                  </th>
+                  <th class="pb-3 font-medium">
+                    <a href="{{ $sortLink('status') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                      Status {!! $sortIcon('status') !!}
+                    </a>
+                  </th>
+                </tr>
+              </thead>
               <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                 @foreach ($sesiAktif->detail as $d)
                 <tr>
@@ -201,7 +279,50 @@
           <!-- DESKTOP/TABLET TABLE (md and up) -->
           <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-sm min-w-[620px]">
-            <thead><tr class="text-left text-slate-400 text-xs border-b border-slate-100 dark:border-slate-800"><th class="pb-3 font-medium">Tanggal</th><th class="pb-3 font-medium">Jumlah Item</th><th class="pb-3 font-medium">Sesuai</th><th class="pb-3 font-medium">Selisih</th><th class="pb-3 font-medium">Status</th><th class="pb-3 font-medium text-right">Aksi</th></tr></thead>
+            @php
+              $rSort = request('riwayat_sort');
+              $rDir = request('riwayat_dir') === 'desc' ? 'desc' : 'asc';
+
+              $riwayatSortLink = function (string $col) use ($rSort, $rDir) {
+                  $nextDir = ($rSort === $col && $rDir === 'asc') ? 'desc' : 'asc';
+                  return request()->fullUrlWithQuery(['riwayat_sort' => $col, 'riwayat_dir' => $nextDir]);
+              };
+
+              $riwayatSortIcon = function (string $col) use ($rSort, $rDir) {
+                  if ($rSort !== $col) {
+                      return "<i class='bx bx-sort text-slate-500 text-sm'></i>";
+                  }
+                  return $rDir === 'asc'
+                      ? "<i class='bx bx-up-arrow-alt text-blue-500 text-sm'></i>"
+                      : "<i class='bx bx-down-arrow-alt text-blue-500 text-sm'></i>";
+              };
+            @endphp 
+          <thead>
+            <tr class="text-left text-slate-400 text-xs border-b border-slate-100 dark:border-slate-800">
+              <th class="pb-3 font-medium">
+                <a href="{{ $riwayatSortLink('tanggal') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                  Tanggal {!! $riwayatSortIcon('tanggal') !!}
+                </a>
+              </th>
+              <th class="pb-3 font-medium">
+                <a href="{{ $riwayatSortLink('jumlah_item') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                  Jumlah Item {!! $riwayatSortIcon('jumlah_item') !!}
+                </a>
+              </th>
+              <th class="pb-3 font-medium">
+                <a href="{{ $riwayatSortLink('sesuai') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                  Sesuai {!! $riwayatSortIcon('sesuai') !!}
+                </a>
+              </th>
+              <th class="pb-3 font-medium">
+                <a href="{{ $riwayatSortLink('selisih') }}" class="inline-flex items-center gap-1 hover:text-slate-200 transition">
+                  Selisih {!! $riwayatSortIcon('selisih') !!}
+                </a>
+              </th>
+              <th class="pb-3 font-medium">Status</th>
+              <th class="pb-3 font-medium text-right">Aksi</th>
+            </tr>
+          </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
               @forelse ($riwayatSesi as $sesi)
                 <tr>

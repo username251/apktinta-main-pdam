@@ -13,13 +13,37 @@ use Illuminate\Support\Facades\DB;
 
 class StokOpnameController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $sesiAktif = StockOpnameSesi::with(['detail.barang', 'detail.petugas'])
             ->where('status', 'Berlangsung')
             ->latest('tanggal')
             ->first();
 
+            $allowedSorts = ['kode', 'nama', 'stok_sistem', 'stok_fisik', 'selisih', 'petugas', 'status'];
+            $sortBy = in_array($request->query('sort'), $allowedSorts, true)
+                ? $request->query('sort')
+                : null;
+            $sortDir = $request->query('dir') === 'desc' ? 'desc' : 'asc';
+        
+            if ($sesiAktif && $sortBy) {
+                $resolver = match ($sortBy) {
+                    'kode'        => fn ($d) => strtolower($d->barang->kode_barang ?? ''),
+                    'nama'        => fn ($d) => strtolower($d->barang->nama_barang ?? ''),
+                    'stok_sistem' => fn ($d) => (int) ($d->stok_sistem ?? 0),
+                    'stok_fisik'  => fn ($d) => $d->stok_fisik === null ? ($sortDir === 'asc' ? PHP_INT_MAX : PHP_INT_MIN) : (int) $d->stok_fisik,
+                    'selisih'     => fn ($d) => $d->selisih === null ? ($sortDir === 'asc' ? PHP_INT_MAX : PHP_INT_MIN) : (int) $d->selisih,
+                    'petugas'     => fn ($d) => strtolower($d->petugas->nama ?? 'zzz'),
+                    'status'      => fn ($d) => strtolower($d->status ?? ''),
+                };
+        
+                $sorted = $sortDir === 'desc'
+                    ? $sesiAktif->detail->sortByDesc($resolver)->values()
+                    : $sesiAktif->detail->sortBy($resolver)->values();
+        
+                $sesiAktif->setRelation('detail', $sorted);
+            }
+        
         $totalItem   = $sesiAktif?->detail->count() ?? 0;
         $sudahDicek  = $sesiAktif?->detail->where('status', '!=', 'Belum Dicek')->count() ?? 0;
         $totalSesuai = $sesiAktif?->detail->where('status', 'Sesuai')->count() ?? 0;
@@ -28,11 +52,34 @@ class StokOpnameController extends Controller
         // Eager load detail.barang & detail.petugas juga di sini supaya modal
         // "Detail" pada Riwayat Sesi Opname bisa menampilkan nama barang & petugas
         // tanpa query N+1.
-        $riwayatSesi = StockOpnameSesi::with(['detail.barang', 'detail.petugas'])
-            ->where('status', 'Selesai')
-            ->latest('id')
-            ->paginate(10);
-
+        $allowedRiwayatSorts = ['tanggal', 'jumlah_item', 'sesuai', 'selisih'];
+        $riwayatSort = in_array($request->query('riwayat_sort'), $allowedRiwayatSorts, true)
+            ? $request->query('riwayat_sort')
+            : null;
+        $riwayatDir = $request->query('riwayat_dir') === 'desc' ? 'desc' : 'asc';
+        
+        $riwayatQuery = StockOpnameSesi::with(['detail.barang', 'detail.petugas'])
+            ->withCount([
+                'detail as jumlah_item_count',
+                'detail as sesuai_count' => fn ($q) => $q->where('status', 'Sesuai'),
+                'detail as selisih_count' => fn ($q) => $q->where('status', 'Selisih'),
+            ])
+            ->where('status', 'Selesai');
+        
+        if ($riwayatSort) {
+            $columnMap = [
+                'tanggal'     => 'tanggal',
+                'jumlah_item' => 'jumlah_item_count',
+                'sesuai'      => 'sesuai_count',
+                'selisih'     => 'selisih_count',
+            ];
+            $riwayatQuery->orderBy($columnMap[$riwayatSort], $riwayatDir)->orderByDesc('id');
+        } else {
+            $riwayatQuery->latest('id');
+        }
+        
+        $riwayatSesi = $riwayatQuery->paginate(10)->withQueryString();
+        
         return view('stokopname', compact(
             'sesiAktif',
             'totalItem',
@@ -164,5 +211,19 @@ class StokOpnameController extends Controller
         }
 
         return back()->with('success', 'Sesi opname berhasil diselesaikan.');
+    }
+
+    public function batal(StockOpnameSesi $stockOpnameSesi): RedirectResponse
+    {
+        if ($stockOpnameSesi->status !== 'Berlangsung') {
+            return back()->with('error', 'Hanya sesi opname yang sedang berlangsung yang dapat dibatalkan.');
+        }
+
+        DB::transaction(function () use ($stockOpnameSesi) {
+            $stockOpnameSesi->detail()->delete();
+            $stockOpnameSesi->delete();
+        });
+
+        return back()->with('success', 'Sesi opname berhasil dibatalkan.');
     }
 }

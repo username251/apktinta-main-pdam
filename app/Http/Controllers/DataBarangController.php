@@ -102,11 +102,14 @@ class DataBarangController extends Controller
             ],
             'kategori_id' => 'required|exists:kategori_barang,id',
             'merk'        => 'nullable|string|max:100',
+            'stok'        => 'required|integer|min:0', // DITAMBAH
         ], [
             'nama_barang.unique' => 'Nama barang sudah digunakan, silakan gunakan nama lain.',
             'kode_barang.unique' => 'Kode barang sudah digunakan.',
+            'stok.required'      => 'Stok barang wajib diisi.',
+            'stok.integer'       => 'Stok harus berupa angka bulat.',
+            'stok.min'           => 'Stok tidak boleh kurang dari 0.',
         ]);
-
         $barang->update($validated);
 
         return back()->with('success', 'Barang berhasil diperbarui.');

@@ -444,6 +444,7 @@
         @endforeach
       </select>
       <input type="text" id="edit_merk" name="merk" placeholder="Merk (opsional)" class="w-full border dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg px-3 py-2 text-sm">
+      <input type="number" id="edit_stok" name="stok" min="0" placeholder="Stok" class="w-full border dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg px-3 py-2 text-sm" required>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeEditModal()" class="px-4 py-2 text-sm rounded-lg border dark:border-slate-700 dark:text-slate-300">Batal</button>
         <button type="submit" class="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white">Update</button>
@@ -550,6 +551,7 @@
     document.getElementById('edit_nama_barang').value = el.dataset.nama;
     document.getElementById('edit_kategori_id').value = el.dataset.kategoriId;
     document.getElementById('edit_merk').value = el.dataset.merk;
+    document.getElementById('edit_stok').value = el.dataset.stok ?? 0;
     document.getElementById('editForm').action = '/data-barang/' + el.dataset.id;
     document.getElementById('editModal').classList.remove('hidden');
   }

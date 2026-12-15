@@ -109,6 +109,7 @@ Route::middleware('auth.custom')->group(function () {
     Route::put('/stok-opname/detail/{stockOpnameDetail}', [StokOpnameController::class, 'updateDetail'])->name('stok-opname.detail.update');
     Route::put('/stok-opname/{stockOpnameSesi}/simpan-massal', [StokOpnameController::class, 'updateDetailBulk'])->name('stok-opname.detail.updateBulk');
     Route::put('/stok-opname/{stockOpnameSesi}/selesai', [StokOpnameController::class, 'selesai'])->name('stok-opname.selesai');
+    Route::delete('/stok-opname/{stockOpnameSesi}/batal', [StokOpnameController::class, 'batal'])->name('stok-opname.batal');
 
     // ==============================
     // Route Pengguna — khusus super_admin
