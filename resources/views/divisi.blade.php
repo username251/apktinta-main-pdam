@@ -218,11 +218,8 @@
                  class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
         </div>
         <div>
-          <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Sub Divisi <span class="text-slate-400">(opsional)</span></label>
-          <select id="input_printer_subdivisi"
-                 class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">Tanpa Sub Divisi</option>
-          </select>
+          <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Sub Divisi <span class="text-red-400">(required)</span></label>
+          <select id="input_printer_subdivisi" required class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
         </div>
         <div>
           <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Status</label>
@@ -446,18 +443,11 @@
   }
 
   function kelompokkanPrinter() {
-    const kelompok = divisiDetail.sub_divisi.map(sd => ({
+    return divisiDetail.sub_divisi.map(sd => ({
       id: sd.id,
       nama: sd.nama_sub_divisi,
       printer: divisiDetail.printer.filter(p => p.sub_divisi_id === sd.id),
     }));
-
-    const tanpaSub = divisiDetail.printer.filter(p => !p.sub_divisi_id);
-    if (tanpaSub.length || kelompok.length === 0) {
-      kelompok.push({ id: null, nama: 'Tanpa Sub Divisi', printer: tanpaSub });
-    }
-
-    return kelompok;
   }
 
   function renderDetailPanel() {
@@ -617,8 +607,17 @@
     document.getElementById('input_printer_status').value = printer ? printer.status : 'Aktif';
 
     const subSelect = document.getElementById('input_printer_subdivisi');
-    subSelect.innerHTML = '<option value="">Tanpa Sub Divisi</option>' +
-      divisiDetail.sub_divisi.map(sd => `<option value="${sd.id}">${sd.nama_sub_divisi}</option>`).join('');
+    subSelect.innerHTML = divisiDetail.sub_divisi
+      .map(sd => `<option value="${sd.id}">${sd.nama_sub_divisi}</option>`)
+      .join('');
+
+    if (printer && printer.sub_divisi_id) {
+      subSelect.value = printer.sub_divisi_id;
+    } else if (divisiDetail.sub_divisi.length > 0) {
+      subSelect.value = divisiDetail.sub_divisi[0].id;
+    } else {
+      subSelect.value = '';
+    }
     subSelect.value = printer && printer.sub_divisi_id ? printer.sub_divisi_id : '';
 
     document.getElementById('printerModal').classList.remove('hidden');
@@ -636,7 +635,7 @@
     const payload = {
       nama_printer: document.getElementById('input_printer_nama').value.trim(),
       status: document.getElementById('input_printer_status').value,
-      sub_divisi_id: document.getElementById('input_printer_subdivisi').value || null,
+      sub_divisi_id: document.getElementById('input_printer_subdivisi').value,
     };
     if (isEdit) payload._method = 'PUT';
 

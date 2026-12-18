@@ -127,7 +127,7 @@ class DivisiController extends Controller
         return [
             'nama_printer'  => 'required|string|max:100',
             'status'        => 'required|in:Aktif,Perawatan,Siaga',
-            'sub_divisi_id' => ['nullable', Rule::exists('sub_divisi', 'id')->where('divisi_id', $divisi->id)],
+            'sub_divisi_id' => ['required', Rule::exists('sub_divisi', 'id')->where('divisi_id', $divisi->id)],
         ];
     }
 

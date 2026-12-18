@@ -50,7 +50,7 @@ class DataBarangController extends Controller
             $perPage = 10;
         }
         
-        $barangs = $query->latest()->paginate($perPage)->withQueryString();
+        $barangs = $query->latest()->paginate($perPage)->appends(request()->query());
         $kategoris = KategoriBarang::all();
 
         $totalItem = Barang::count();
