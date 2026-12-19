@@ -127,22 +127,19 @@
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari kode atau nama barang..." class="w-full bg-slate-50 dark:bg-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm placeholder:text-slate-400">
             </div>
-            <select name="kategori_id" onchange="this.form.submit()" class="border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg px-3 py-2 text-sm text-slate-500">
-              <option value="">Semua Kategori</option>
-              @foreach($kategoris as $kategori)
-                <option value="{{ $kategori->id }}" {{ (string) request('kategori_id') === (string) $kategori->id ? 'selected' : '' }}>{{ $kategori->nama_kategori }}</option>
-              @endforeach
-            </select>
             <select name="status" onchange="this.form.submit()" class="border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg px-3 py-2 text-sm text-slate-500">
+              <option value="">Semua Status</option>
+              <option value="aman" {{ request('status') === 'aman' ? 'selected' : '' }}>Aman</option>
+              <option value="minim" {{ request('status') === 'minim' ? 'selected' : '' }}>Minim</option>
+              <option value="habis" {{ request('status') === 'habis' ? 'selected' : '' }}>Habis</option>
+            </select>
+            
+            <select name="per_page" onchange="this.form.submit()" class="border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg px-3 py-2 text-sm text-slate-500">
               @foreach([10, 25, 50, 100] as $limit)
                 <option value="{{ $limit }}" {{ (int) request('per_page', 10) === $limit ? 'selected' : '' }}>
                   {{ $limit }} / halaman
                 </option>
               @endforeach
-              <option value="">Semua Status</option>
-              <option value="aman" {{ request('status') === 'aman' ? 'selected' : '' }}>Aman</option>
-              <option value="minim" {{ request('status') === 'minim' ? 'selected' : '' }}>Minim</option>
-              <option value="habis" {{ request('status') === 'habis' ? 'selected' : '' }}>Habis</option>
             </select>
           </form>
 
@@ -150,7 +147,7 @@
           <div class="hidden sm:block overflow-x-auto">
           <table class="w-full text-sm min-w-[760px]">
             <thead>
-              <tr class="text-left text-slate-400 text-xs border-b border-slate-100 dark:border-slate-800"><tr class="text-left text-slate-400 text-xs border-b border-slate-100 dark:border-slate-800">
+              <tr class="text-left text-slate-400 text-xs border-b border-slate-100 dark:border-slate-800">
               <th class="pb-3 pr-2 font-medium w-8">
                 <input type="checkbox" id="selectAllDesktop" class="rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-0 cursor-pointer">
               </th>
